@@ -2,6 +2,7 @@
   "name": "dsh-github-app",
   "version": "0.0.1",
   "description": "GitHub CLI (gh) integration for DSH: configure a GitHub App and authenticate gh for git operations.",
+  "icon": "./icon.png",
   "type": "module",
   "main": "index.mjs",
   "types": "index.d.ts",
