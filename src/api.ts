@@ -39,12 +39,12 @@ import {
 import { parseTimestamp } from './time'
 import { errorMessage } from './utils/errorMessage'
 
-export type ApiHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>
+export type ApiHandler = (req: IncomingMessage, res: ServerResponse, peer?: unknown) => Promise<void>
 
 /**
- * The slice of the DSH `connection` service this plugin relies on. It is
- * looked up lazily so the plugin keeps loading in profiles that have no
- * browser connection, where only loopback requests are accepted.
+ * The slice of the DSH `connection` service this plugin relies on for legacy
+ * hosts. It is looked up lazily so the plugin keeps loading in profiles that
+ * have no browser connection, where only loopback requests are accepted.
  */
 interface ConnectionLike {
   requestRejection?: (request: IncomingMessage) => unknown
@@ -108,6 +108,10 @@ function sessionRejection (ctx: unknown, req: IncomingMessage): number | undefin
   if (rejection === undefined) return undefined
 
   return rejection === 401 ? 401 : 403
+}
+
+function isAdmittedPeer (peer: unknown): boolean {
+  return peer !== null && typeof peer === 'object' && 'principal' in peer
 }
 
 function ok (res: ServerResponse, value: unknown): void {
@@ -179,21 +183,25 @@ async function statusPayload (): Promise<StatusPayload> {
 }
 
 export function createApiHandler (ctx: unknown, { trustedHosts }: { trustedHosts: string[] }): ApiHandler {
-  return async (req, res) => {
+  return async (req, res, peer) => {
     if (!isTrustedApiRequest(req, trustedHosts)) {
       fail(res, 403, 'Untrusted request')
 
       return
     }
 
-    // The DSH connection service is the authority whenever it is available:
+    // Current DSH authenticates every WebServer route before invoking its
+    // handler and passes the admitted Peer. Older DSH hosts leave the route
+    // anonymous, so keep their connection-service check as a fallback.
+    //
+    // The connection service is the authority whenever it is available:
     // it applies the Host/Origin fence and then requires a browser session or
     // an API credential for every request, loopback included. Skipping it for
     // a "loopback" Host would be a hole, because the Host header is supplied
     // by the client: a remote caller could send `Host: 127.0.0.1` and reach
     // every action unauthenticated. Only a profile without the service
     // (headless) falls back to loopback as the local trust boundary.
-    if (resolveConnection(ctx) !== undefined || !isLoopbackRequest(req)) {
+    if (!isAdmittedPeer(peer) && (resolveConnection(ctx) !== undefined || !isLoopbackRequest(req))) {
       const rejection = sessionRejection(ctx, req)
 
       if (rejection !== undefined) {
