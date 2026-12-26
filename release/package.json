@@ -1,6 +1,6 @@
 {
-  "name": "dsh-github-app",
-  "version": "0.0.1",
+  "name": "@d8corp/dsh-github",
+  "version": "0.0.4",
   "description": "GitHub CLI (gh) integration for DSH: configure a GitHub App and authenticate gh for git operations.",
   "icon": "./icon.png",
   "type": "module",

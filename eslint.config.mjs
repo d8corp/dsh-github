@@ -11,7 +11,7 @@ const MULTILINE_STATEMENTS = MULTILINE_PREFIX_STATEMENTS.map(key => `multiline-$
 
 export default defineConfig([
   neostandard(),
-  globalIgnores(['release', 'node_modules', 'docs']),
+  globalIgnores(['release', 'node_modules', 'docs', 'client']),
   {
     files: ['**/*.{ts,js,tsx}'],
     extends: [

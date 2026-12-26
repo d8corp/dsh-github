@@ -1,6 +1,6 @@
 {
-  "name": "dsh-github-app",
-  "version": "0.0.1",
+  "name": "@d8corp/dsh-github",
+  "version": "0.0.4",
   "private": true,
   "description": "GitHub CLI (gh) integration for DSH: configure a GitHub App and authenticate gh for git operations.",
   "icon": "./icon.png",
@@ -67,7 +67,7 @@
     "eslint-plugin-jest": "^29.16.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "innetjs": "^4.0.0-beta.13",
+    "innetjs": "^4.0.0-beta.15",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1",
     "jest-util": "^29.5.0",

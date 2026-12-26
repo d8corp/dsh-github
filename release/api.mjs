@@ -47,6 +47,9 @@ function sessionRejection(ctx, req) {
 	if (rejection === void 0) return void 0;
 	return rejection === 401 ? 401 : 403;
 }
+function isAdmittedPeer(peer) {
+	return peer !== null && typeof peer === "object" && "principal" in peer;
+}
 function ok(res, value) {
 	writeJson(res, 200, {
 		ok: true,
@@ -131,12 +134,12 @@ async function statusPayload() {
 	};
 }
 function createApiHandler(ctx, { trustedHosts }) {
-	return async (req, res) => {
+	return async (req, res, peer) => {
 		if (!isTrustedApiRequest(req, trustedHosts)) {
 			fail(res, 403, "Untrusted request");
 			return;
 		}
-		if (resolveConnection(ctx) !== void 0 || !isLoopbackRequest(req)) {
+		if (!isAdmittedPeer(peer) && (resolveConnection(ctx) !== void 0 || !isLoopbackRequest(req))) {
 			const rejection = sessionRejection(ctx, req);
 			if (rejection !== void 0) {
 				fail(res, rejection, rejection === 401 ? "Authentication required: open the DSH Web UI from its printed URL." : "Untrusted request");
