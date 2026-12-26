@@ -31,6 +31,7 @@ interface CallOptions {
   trustedHosts?: string[]
   ctx?: unknown
   body?: Record<string, unknown>
+  peer?: unknown
 }
 
 /**
@@ -49,7 +50,7 @@ async function callApi (options: CallOptions = {}): Promise<{ statusCode: number
 
   const res = new StubResponse()
 
-  await handler(req, res as unknown as ServerResponse)
+  await handler(req, res as unknown as ServerResponse, options.peer)
 
   return { statusCode: res.statusCode, payload: JSON.parse(res.body) }
 }
@@ -140,5 +141,48 @@ describe('non-loopback API authentication', () => {
     })
 
     expect(response.statusCode).toBe(400)
+  })
+
+  test('skips the legacy session gate when WebServer admits a Peer', async () => {
+    let calls = 0
+
+    const response = await callApi({
+      host: '192.168.1.10:3080',
+      trustedHosts: ['192.168.1.10:3080'],
+      ctx: {
+        connection: {
+          requestRejection: () => {
+            calls += 1
+
+            return 401
+          },
+        },
+      },
+      peer: { principal: { kind: 'owner' } },
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.payload.error.message).toMatch(/unknown action/i)
+    expect(calls).toBe(0)
+  })
+
+  test('keeps the Host/Origin fence when WebServer admits a Peer', async () => {
+    const response = await callApi({
+      host: '192.168.1.10:3080',
+      peer: { principal: { kind: 'owner' } },
+    })
+
+    expect(response.statusCode).toBe(403)
+  })
+
+  test('does not treat an unrelated third argument as an admitted Peer', async () => {
+    const response = await callApi({
+      host: '192.168.1.10:3080',
+      trustedHosts: ['192.168.1.10:3080'],
+      ctx: { connection: { requestRejection: () => 401 } },
+      peer: {},
+    })
+
+    expect(response.statusCode).toBe(401)
   })
 })
