@@ -4,7 +4,7 @@ const API_PREFIX = "/github/api";
 /** Maximum request body size for the browser API (bytes). */
 const MAX_BODY_BYTES = 1048576;
 /** This package's name as the profile manifest declares it. */
-const PACKAGE_NAME = "dsh-github-app";
+const PACKAGE_NAME = "@d8corp/dsh-github";
 /** Plugin data directory name under the DSH home. */
 const PLUGIN_DIR_NAME = "dsh-github-app";
 /** Settings file name inside the plugin directory. */
