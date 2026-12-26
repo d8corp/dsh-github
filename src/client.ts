@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { Settings } from './components'
 import { ensureStyles } from './utils'
 
-const PLUGIN_ID = 'dsh-github-app'
+const PLUGIN_ID = '@d8corp/dsh-github'
 
 export const inject = ['slots']
 
